@@ -65,9 +65,9 @@ struct CardGridView: View {
                             .padding(.bottom, PanelCardSize.rowBottomPadding)
                         }
                         .coordinateSpace(name: VisibleLinkPreview.viewportSpace)
-                        .onChange(of: appState.searchState.selectedIndex) { _, newIndex in
+                        .onChange(of: appState.searchState.selectedIndex) { oldIndex, newIndex in
                             if let idx = newIndex, idx < filteredItems.count {
-                                withAnimation(.easeOut(duration: 0.15)) {
+                                withAnimation(oldIndex == nil ? nil : .easeOut(duration: 0.15)) {
                                     proxy.scrollTo(filteredItems[idx].id, anchor: .center)
                                 }
                             }
