@@ -192,7 +192,7 @@ struct ClipboardCardView: View {
     private var cardHeader: some View {
         let tint = DesignTokens.typeTint(for: item.contentType)
 
-        return HStack(spacing: 8) {
+        return HStack(alignment: .top, spacing: 8) {
             Image(systemName: item.contentType.systemImage)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(colorScheme == .dark ? Color.primary : tint)
@@ -201,42 +201,42 @@ struct ClipboardCardView: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(item.userTitle ?? item.contentType.displayName)
-                        .font(DesignTokens.Header.titleFont)
-                        .foregroundStyle(item.userTitle == nil ? .secondary : .primary)
-                        .lineLimit(1)
+                Text(item.userTitle ?? item.contentType.displayName)
+                    .font(DesignTokens.Header.titleFont)
+                    .foregroundStyle(item.userTitle == nil ? .secondary : .primary)
+                    .lineLimit(1)
 
-                    if let imageResolution {
-                        Text(imageResolution)
-                            .font(.system(size: 10))
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: true, vertical: false)
-                    }
+                if let imageResolution {
+                    Text(imageResolution)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
 
-                HStack(spacing: 4) {
-                    if let bundleId = item.sourceAppBundleId {
-                        Image(nsImage: AppIconProvider.icon(for: bundleId, size: 24))
-                            .resizable()
-                            .frame(width: 12, height: 12)
-                            .accessibilityLabel(Text(item.sourceAppName ?? bundleId))
-                    }
-
-                    Text(RelativeTimeFormatter.string(for: item.copiedAt))
+                if let contentDetail {
+                    Text(contentDetail)
                         .lineLimit(1)
-                        .layoutPriority(1)
-
-                    if let contentDetail {
-                        Text("·")
-                            .accessibilityHidden(true)
-                        Text(contentDetail)
-                            .lineLimit(1)
-                    }
                 }
-                .font(.system(size: 10))
-                .foregroundStyle(.secondary)
             }
+            .font(.system(size: 10))
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            VStack(alignment: .trailing, spacing: 2) {
+                if let bundleId = item.sourceAppBundleId {
+                    Image(nsImage: AppIconProvider.icon(for: bundleId, size: 24))
+                        .resizable()
+                        .frame(width: 14, height: 14)
+                        .accessibilityLabel(Text(item.sourceAppName ?? bundleId))
+                }
+
+                Text(RelativeTimeFormatter.string(for: item.copiedAt))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .font(.system(size: 10))
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: 52, minHeight: 27, alignment: .bottomTrailing)
+            .fixedSize(horizontal: true, vertical: false)
         }
     }
 
