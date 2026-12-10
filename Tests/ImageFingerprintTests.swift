@@ -26,11 +26,12 @@ final class ImageFingerprintTests: XCTestCase {
         return context.makeImage()!
     }
 
-    private func encode(_ image: CGImage, as type: UTType, quality: Double? = nil) -> Data {
+    private func encode(_ image: CGImage, as type: UTType, quality: Double? = nil, orientation: Int? = nil) -> Data {
         let data = NSMutableData()
         let destination = CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil)!
         var options: [CFString: Any] = [:]
         if let quality { options[kCGImageDestinationLossyCompressionQuality] = quality }
+        if let orientation { options[kCGImagePropertyOrientation] = orientation }
         CGImageDestinationAddImage(destination, image, options as CFDictionary)
         XCTAssertTrue(CGImageDestinationFinalize(destination))
         return data as Data
@@ -74,5 +75,17 @@ final class ImageFingerprintTests: XCTestCase {
     func testNotAnImage() {
         XCTAssertNil(ImageFingerprint(data: Data("hello".utf8)))
         XCTAssertNil(ImageFingerprint(data: Data()))
+        XCTAssertNil(ImageFingerprint.pixelDimensions(of: Data("hello".utf8)))
+    }
+
+    func testPixelDimensionsFollowDisplayOrientation() throws {
+        let image = picture(width: 600, height: 400)
+        let original = try XCTUnwrap(ImageFingerprint.pixelDimensions(of: encode(image, as: .png)))
+        XCTAssertEqual(original.width, 600)
+        XCTAssertEqual(original.height, 400)
+
+        let rotated = try XCTUnwrap(ImageFingerprint.pixelDimensions(of: encode(image, as: .jpeg, orientation: 6)))
+        XCTAssertEqual(rotated.width, 400)
+        XCTAssertEqual(rotated.height, 600)
     }
 }

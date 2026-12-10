@@ -60,8 +60,9 @@ struct CardGridView: View {
                                     .id(item.id)
                                 }
                             }
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 9)
+                            .padding(.horizontal, DesignTokens.Nav.horizontalPadding)
+                            .padding(.top, PanelCardSize.rowTopPadding)
+                            .padding(.bottom, PanelCardSize.rowBottomPadding)
                         }
                         .coordinateSpace(name: VisibleLinkPreview.viewportSpace)
                         .onChange(of: appState.searchState.selectedIndex) { _, newIndex in

@@ -56,20 +56,20 @@ final class PanelLayoutSettingsTests: XCTestCase {
         XCTAssertNil(PanelScreen.screenIndex(forWindows: ineligible, ownerPID: frontPID, in: displays))
     }
 
-    /// The default size matches the original panel both with and without the iPhone banner.
+    /// Both layouts use the available row height and preserve how many cards fit across.
     func testDefaultCardDimensions() {
-        // The default panel has a 44-point navigation bar above its card row.
+        // The navigation bar takes 44 points and the optional banner takes another 34.
         let height = PanelCardSize.defaultHeight
         XCTAssertEqual(height, 280)
         XCTAssertEqual(PanelCardSize.cardSize(rowHeight: 236, panelHeight: height),
-                       CGSize(width: 188 * 1.16, height: 188))
-        XCTAssertEqual(PanelCardSize.cardSize(rowHeight: 190, panelHeight: height),
-                       CGSize(width: 206, height: 164))
+                       CGSize(width: 188 * 1.16, height: 220))
+        XCTAssertEqual(PanelCardSize.cardSize(rowHeight: 202, panelHeight: height),
+                       CGSize(width: 206, height: 186))
     }
 
     /// A fixed upper or lower card bound used to make several slider stops look identical.
     func testEverySliderStopChangesBothDimensions() {
-        for reservedHeight: CGFloat in [44, 90] {
+        for reservedHeight: CGFloat in [44, 78] {
             // Track successive steps in the same row layout.
             var previous = CGSize.zero
             for height in stride(from: PanelCardSize.range.lowerBound, through: PanelCardSize.range.upperBound,
@@ -78,7 +78,8 @@ final class PanelLayoutSettingsTests: XCTestCase {
                 let size = PanelCardSize.cardSize(rowHeight: height - reservedHeight, panelHeight: height)
                 XCTAssertGreaterThan(size.width, previous.width)
                 XCTAssertGreaterThan(size.height, previous.height)
-                XCTAssertLessThan(size.height, height - reservedHeight)
+                XCTAssertEqual(size.height + PanelCardSize.rowTopPadding + PanelCardSize.rowBottomPadding,
+                               height - reservedHeight)
                 previous = size
             }
         }

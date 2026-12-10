@@ -23,17 +23,27 @@ struct ImageFingerprint: Equatable, Sendable {
     let height: Int
     let samples: [UInt8]
 
-    init?(data: Data) {
-        guard !data.isEmpty,
-              let source = CGImageSourceCreateWithData(data as CFData, nil),
-              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+    static func pixelDimensions(of data: Data) -> (width: Int, height: Int)? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        return pixelDimensions(of: source)
+    }
+
+    private static func pixelDimensions(of source: CGImageSource) -> (width: Int, height: Int)? {
+        guard let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
               var width = properties[kCGImagePropertyPixelWidth] as? Int,
               var height = properties[kCGImagePropertyPixelHeight] as? Int,
               width > 0, height > 0 else { return nil }
-        // EXIF orientations 5 to 8 rotate by 90 degrees; the thumbnail below is upright.
+        // EXIF orientations 5 to 8 swap the displayed axes.
         if let orientation = properties[kCGImagePropertyOrientation] as? UInt32, (5...8).contains(orientation) {
             swap(&width, &height)
         }
+        return (width, height)
+    }
+
+    init?(data: Data) {
+        guard !data.isEmpty,
+              let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let dimensions = Self.pixelDimensions(of: source) else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
@@ -57,8 +67,8 @@ struct ImageFingerprint: Equatable, Sendable {
             return true
         }
         guard drawn else { return nil }
-        self.width = width
-        self.height = height
+        self.width = dimensions.width
+        self.height = dimensions.height
         self.samples = pixels
     }
 

@@ -28,22 +28,16 @@ struct LinkCardContent: View {
     }
 
     private var addressContent: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                Image(systemName: "globe")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(.blue.opacity(0.8))
-
-                Text(TextHighlighter.highlight(domain, query: searchText))
-                    .font(.system(size: 12, weight: .semibold))
-                    .lineLimit(1)
-                    .foregroundStyle(DesignTokens.Body.textColor(for: colorScheme).opacity(0.95))
-            }
+        VStack(alignment: .leading, spacing: 5) {
+            Text(TextHighlighter.highlight(domain, query: searchText))
+                .font(.system(size: DesignTokens.Body.fontSize, weight: .semibold))
+                .lineLimit(1)
+                .foregroundStyle(DesignTokens.Body.textColor(for: colorScheme))
 
             Text(TextHighlighter.highlight(urlString, query: searchText))
-                .font(.system(size: 10))
+                .font(.system(size: 11))
                 .lineLimit(3)
-                .foregroundStyle(DesignTokens.Body.textColor(for: colorScheme).opacity(0.58))
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -75,15 +69,15 @@ struct LinkCardContent: View {
 
             if let title {
                 Text(TextHighlighter.highlight(title, query: searchText))
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: DesignTokens.Body.fontSize, weight: .semibold))
                     .lineLimit(2)
-                    .foregroundStyle(DesignTokens.Body.textColor(for: colorScheme).opacity(0.95))
+                    .foregroundStyle(DesignTokens.Body.textColor(for: colorScheme))
             }
 
             Text(TextHighlighter.highlight(domain, query: searchText))
-                .font(.system(size: 10))
+                .font(.system(size: 11))
                 .lineLimit(1)
-                .foregroundStyle(DesignTokens.Body.textColor(for: colorScheme).opacity(0.66))
+                .foregroundStyle(.secondary)
         }
     }
 }

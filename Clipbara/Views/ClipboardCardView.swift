@@ -25,6 +25,7 @@ struct ClipboardCardView: View {
     @State private var isHovered = false
     @State private var isRenaming = false
     @State private var renameText = ""
+    @State private var imageResolution: String?
 
     var body: some View {
         if item.isDeleted || item.modelContext == nil {
@@ -54,6 +55,14 @@ struct ClipboardCardView: View {
         }
         .optionalContextMenu(enabled: hasMenu) {
             menuItems
+        }
+        .task(id: item.id) {
+            guard item.contentType == .image,
+                  let dimensions = ImageFingerprint.pixelDimensions(of: item.rawData) else {
+                imageResolution = nil
+                return
+            }
+            imageResolution = "\(dimensions.width) × \(dimensions.height) px"
         }
         .alert("Rename", isPresented: $isRenaming) {
             TextField("Card name", text: $renameText)
@@ -129,32 +138,30 @@ struct ClipboardCardView: View {
     }
 
     private var cardSurface: some View {
-        VStack(spacing: DesignTokens.Card.contentSpacing) {
-            headerView
-
-            contentView
-
-            footerView
+        let shape = RoundedRectangle(cornerRadius: DesignTokens.Card.cornerRadius, style: .continuous)
+        return VStack(alignment: .leading, spacing: DesignTokens.Card.contentSpacing) {
+            cardHeader
+            cardContent
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .clipped()
         }
-        .padding(.top, DesignTokens.Card.topPadding)
-        .padding(.horizontal, DesignTokens.Card.horizontalPadding)
-        .padding(.bottom, 8)
+        .padding(DesignTokens.Card.padding)
         .frame(width: cardWidth, height: cardHeight)
         .background(cardFillColor)
-        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Card.cornerRadius, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: DesignTokens.Card.cornerRadius, style: .continuous)
-                .strokeBorder(
-                    isSelected
-                        ? DesignTokens.Selection.borderColor
-                        : (isHovered
-                            ? DesignTokens.Selection.borderColor.opacity(0.45)
-                            : DesignTokens.Card.borderColor(for: colorScheme)),
-                    lineWidth: isSelected
-                        ? DesignTokens.Selection.borderWidth
-                        : (isHovered ? DesignTokens.Selection.hoverBorderWidth : DesignTokens.Selection.defaultBorderWidth)
-                )
-        )
+        .clipShape(shape)
+        .contentShape(shape)
+        .overlay {
+            shape.strokeBorder(
+                isSelected
+                    ? DesignTokens.Selection.borderColor
+                    : (isHovered
+                        ? DesignTokens.Selection.borderColor.opacity(0.45)
+                        : DesignTokens.Card.borderColor(for: colorScheme)),
+                lineWidth: isSelected
+                    ? DesignTokens.Selection.borderWidth
+                    : (isHovered ? DesignTokens.Selection.hoverBorderWidth : DesignTokens.Selection.defaultBorderWidth)
+            )
+        }
         .shadow(
             color: cardShadowColor,
             radius: isSelected ? DesignTokens.Selection.selectedShadowRadius
@@ -182,89 +189,58 @@ struct ClipboardCardView: View {
 
     // MARK: - Header View
 
-    private var headerView: some View {
-        HStack(alignment: .center, spacing: 8) {
-            typeBadge
+    private var cardHeader: some View {
+        let tint = DesignTokens.typeTint(for: item.contentType)
 
-            Text(RelativeTimeFormatter.string(for: item.copiedAt))
-                .font(DesignTokens.Header.subtitleFont)
-                .foregroundStyle(DesignTokens.Body.textColor(for: colorScheme).opacity(0.62))
-                .lineLimit(1)
-
-            Spacer(minLength: 4)
-
-            if let bundleId = item.sourceAppBundleId {
-                Image(nsImage: AppIconProvider.icon(for: bundleId, size: 40))
-                    .resizable()
-                    .frame(
-                        width: DesignTokens.Header.appIconSize,
-                        height: DesignTokens.Header.appIconSize
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Header.appIconCornerRadius, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: DesignTokens.Header.appIconCornerRadius, style: .continuous)
-                            .strokeBorder(Color.white.opacity(colorScheme == .dark ? 0.08 : 0.6), lineWidth: 0.5)
-                    )
-                    .shadow(color: .black.opacity(0.14), radius: 3, y: 1)
-            }
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private var typeBadge: some View {
-        let tint = DesignTokens.typeTint(for: item.contentType, itemColor: item.textContent)
-
-        return HStack(spacing: 5) {
+        return HStack(spacing: 8) {
             Image(systemName: item.contentType.systemImage)
-                .font(.system(size: 10, weight: .semibold))
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(colorScheme == .dark ? Color.primary : tint)
+                .frame(width: 27, height: 27)
+                .background(tint.opacity(colorScheme == .dark ? 0.26 : 0.12), in: .rect(cornerRadius: 7))
+                .accessibilityHidden(true)
 
-            Text(item.userTitle ?? item.contentType.displayName)
-                .font(DesignTokens.Header.titleFont)
-                .lineLimit(1)
-        }
-        .foregroundStyle(tint)
-        .padding(.vertical, DesignTokens.Header.badgeVerticalPadding)
-        .padding(.horizontal, DesignTokens.Header.badgeHorizontalPadding)
-        .background(tint.opacity(colorScheme == .dark ? 0.18 : 0.20))
-        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Header.badgeCornerRadius, style: .continuous))
-    }
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(item.userTitle ?? item.contentType.displayName)
+                        .font(DesignTokens.Header.titleFont)
+                        .foregroundStyle(item.userTitle == nil ? .secondary : .primary)
+                        .lineLimit(1)
 
-    // MARK: - Footer View (Badge Style)
-
-    @ViewBuilder
-    private var footerView: some View {
-        HStack(spacing: 6) {
-            Text(footerInfo)
-                .font(DesignTokens.Badge.font)
-                .foregroundStyle(DesignTokens.Badge.textColor(for: colorScheme))
-                .padding(.vertical, DesignTokens.Badge.verticalPadding)
-                .padding(.horizontal, DesignTokens.Badge.horizontalPadding)
-                .background(DesignTokens.Badge.backgroundColor(for: colorScheme))
-                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Badge.cornerRadius, style: .continuous))
-
-            Spacer()
-
-            if hasMenu {
-                Menu {
-                    menuItems
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(DesignTokens.Badge.textColor(for: colorScheme))
-                        .opacity(isHovered || isSelected ? 0.72 : 0.34)
-                        .frame(width: 24, height: 18)
-                        .contentShape(Rectangle())
+                    if let imageResolution {
+                        Text(imageResolution)
+                            .font(.system(size: 10))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: true, vertical: false)
+                    }
                 }
-                .menuStyle(.button)
-                .buttonStyle(.plain)
-                .menuIndicator(.hidden)
-                .fixedSize()
-                .help("More actions")
+
+                HStack(spacing: 4) {
+                    if let bundleId = item.sourceAppBundleId {
+                        Image(nsImage: AppIconProvider.icon(for: bundleId, size: 24))
+                            .resizable()
+                            .frame(width: 12, height: 12)
+                            .accessibilityLabel(Text(item.sourceAppName ?? bundleId))
+                    }
+
+                    Text(RelativeTimeFormatter.string(for: item.copiedAt))
+                        .lineLimit(1)
+                        .layoutPriority(1)
+
+                    if let contentDetail {
+                        Text("·")
+                            .accessibilityHidden(true)
+                        Text(contentDetail)
+                            .lineLimit(1)
+                    }
+                }
+                .font(.system(size: 10))
+                .foregroundStyle(.secondary)
             }
         }
     }
 
-    private var footerInfo: String {
+    private var contentDetail: String? {
         switch item.contentType {
         case .plainText, .richText, .html, .unknown:
             let count = item.textContent?.count ?? 0
@@ -273,15 +249,11 @@ struct ClipboardCardView: View {
                 return String(localized: "\(thousands)K chars")
             }
             return String(localized: "\(count) chars")
-        case .url:
-            return String(localized: "URL")
-        case .fileURL:
-            return String(localized: "File")
         case .image:
             let kb = item.rawData.count / 1024
             return "\(kb) KB"
-        case .color:
-            return item.textContent ?? ""
+        case .url, .fileURL, .color:
+            return nil
         }
     }
 
@@ -305,41 +277,24 @@ struct ClipboardCardView: View {
 
     // MARK: - Content
 
-    private var contentView: some View {
-        Group {
-            if item.contentType == .image || item.contentType == .color {
-                cardContent
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .strokeBorder(DesignTokens.Card.borderColor(for: colorScheme), lineWidth: 0.5)
-                    )
-            } else {
-                cardContent
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .padding(.vertical, 2)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .clipped()
-    }
-
     @ViewBuilder
     private var cardContent: some View {
         switch item.contentType {
-        case .plainText, .richText, .html:
+        case .plainText, .richText, .html, .unknown:
             TextCardContent(item: item, searchText: searchText)
         case .image:
             ImageCardContent(item: item)
+                .clipShape(.rect(cornerRadius: 7))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 7)
+                        .strokeBorder(DesignTokens.Card.borderColor(for: colorScheme), lineWidth: 0.5)
+                }
         case .url:
             LinkCardContent(item: item, searchText: searchText)
         case .fileURL:
             FileCardContent(item: item, searchText: searchText)
         case .color:
             ColorCardContent(item: item)
-        case .unknown:
-            TextCardContent(item: item, searchText: searchText)
         }
     }
 

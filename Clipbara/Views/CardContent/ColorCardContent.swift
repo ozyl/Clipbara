@@ -14,7 +14,7 @@ struct ColorCardContent: View {
     }
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             RoundedRectangle(cornerRadius: 8)
                 .fill(color)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -24,8 +24,8 @@ struct ColorCardContent: View {
                 )
 
             Text(hexString)
-                .font(.system(size: 11, design: .monospaced))
-                .foregroundStyle(DesignTokens.Body.textColor(for: colorScheme).opacity(0.62))
+                .font(.system(size: 12, weight: .medium, design: .monospaced))
+                .foregroundStyle(DesignTokens.Body.textColor(for: colorScheme))
         }
     }
 }

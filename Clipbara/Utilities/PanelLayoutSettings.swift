@@ -11,14 +11,13 @@ enum PanelCardSize {
     /// Distance between adjacent slider stops, in points.
     static let step: Double = 10
 
-    /// Card height limits at the default panel size.
-    private static let defaultCardHeights: ClosedRange<CGFloat> = 164...188
-    /// Minimum card width at the default size, including room for the header.
-    private static let defaultMinimumWidth: CGFloat = 206
-    /// The width-to-height ratio of the original cards.
+    static let rowTopPadding: CGFloat = 6
+    static let rowBottomPadding: CGFloat = 10
+
     private static let aspectRatio: CGFloat = 1.16
-    /// Space around the row for padding and hover effects.
-    private static let rowInset: CGFloat = 26
+    private static let defaultCardWidths: ClosedRange<CGFloat> = 206...(188 * aspectRatio)
+    /// Preserves the width calculation when the cards extend vertically.
+    private static let widthReferenceInset: CGFloat = 26
 
     /// Current panel height, including when the preference has never been set.
     static var currentHeight: CGFloat {
@@ -37,12 +36,11 @@ enum PanelCardSize {
     ///   - rowHeight: Space left below navigation and the optional iPhone banner.
     ///   - panelHeight: The chosen panel height, in points.
     static func cardSize(rowHeight: CGFloat, panelHeight: Double) -> CGSize {
-        // Scale the original bounds so every slider stop resizes both grids.
         let scale = clampedHeight(panelHeight) / defaultHeight
-        // Reserve the original row inset even when the banner is visible.
-        let height = min(max(rowHeight - rowInset, defaultCardHeights.lowerBound * scale),
-                         defaultCardHeights.upperBound * scale)
-        return CGSize(width: max(height * aspectRatio, defaultMinimumWidth * scale), height: height)
+        let width = min(max((rowHeight - widthReferenceInset) * aspectRatio, defaultCardWidths.lowerBound * scale),
+                        defaultCardWidths.upperBound * scale)
+        let height = max(0, rowHeight - rowTopPadding - rowBottomPadding)
+        return CGSize(width: width, height: height)
     }
 }
 

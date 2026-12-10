@@ -20,18 +20,16 @@ struct FileCardContent: View {
     }
 
     var body: some View {
-        VStack(spacing: 6) {
+        HStack(spacing: 8) {
             Image(nsImage: cachedFileIcon ?? NSWorkspace.shared.icon(for: .data))
                 .resizable()
                 .frame(width: 32, height: 32)
 
             Text(TextHighlighter.highlight(fileName, query: searchText))
-                .font(.system(size: 11))
+                .font(.system(size: DesignTokens.Body.fontSize, weight: .medium))
                 .lineLimit(2)
-                .multilineTextAlignment(.center)
                 .foregroundStyle(DesignTokens.Body.textColor(for: colorScheme))
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task(id: item.id) {
             cachedFileIcon = loadFileIcon()
         }
