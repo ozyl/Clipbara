@@ -25,7 +25,6 @@ struct ClipboardCardView: View {
     @State private var isHovered = false
     @State private var isRenaming = false
     @State private var renameText = ""
-    @State private var imageResolution: String?
 
     var body: some View {
         if item.isDeleted || item.modelContext == nil {
@@ -55,14 +54,6 @@ struct ClipboardCardView: View {
         }
         .optionalContextMenu(enabled: hasMenu) {
             menuItems
-        }
-        .task(id: item.id) {
-            guard item.contentType == .image,
-                  let dimensions = ImageFingerprint.pixelDimensions(of: item.rawData) else {
-                imageResolution = nil
-                return
-            }
-            imageResolution = "\(dimensions.width) × \(dimensions.height) px"
         }
         .alert("Rename", isPresented: $isRenaming) {
             TextField("Card name", text: $renameText)
@@ -192,7 +183,7 @@ struct ClipboardCardView: View {
     private var cardHeader: some View {
         let tint = DesignTokens.typeTint(for: item.contentType)
 
-        return HStack(alignment: .top, spacing: 8) {
+        return HStack(spacing: 8) {
             Image(systemName: item.contentType.systemImage)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(colorScheme == .dark ? Color.primary : tint)
@@ -205,12 +196,6 @@ struct ClipboardCardView: View {
                     .font(DesignTokens.Header.titleFont)
                     .foregroundStyle(item.userTitle == nil ? .secondary : .primary)
                     .lineLimit(1)
-
-                if let imageResolution {
-                    Text(imageResolution)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
 
                 if let contentDetail {
                     Text(contentDetail)
@@ -249,10 +234,7 @@ struct ClipboardCardView: View {
                 return String(localized: "\(thousands)K chars")
             }
             return String(localized: "\(count) chars")
-        case .image:
-            let kb = item.rawData.count / 1024
-            return "\(kb) KB"
-        case .url, .fileURL, .color:
+        case .image, .url, .fileURL, .color:
             return nil
         }
     }
