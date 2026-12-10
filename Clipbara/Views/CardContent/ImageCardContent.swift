@@ -4,7 +4,7 @@ import AppKit
 struct ImageCardContent: View {
     let item: ClipboardItem
     @State private var cachedImage: NSImage?
-    @State private var metadata: String?
+    @State private var resolution: String?
 
     var body: some View {
         Group {
@@ -23,11 +23,11 @@ struct ImageCardContent: View {
             }
         }
         .overlay {
-            if let metadata {
+            if let resolution {
                 GeometryReader { geometry in
                     let size = geometry.size
                     let imageHeight = heightAtPreviewWidth(size)
-                    CardPreviewLabel(text: metadata)
+                    CardPreviewLabel(text: resolution)
                         .frame(maxWidth: .infinity, maxHeight: .infinity,
                                alignment: imageHeight > size.height ? .bottom : .bottomLeading)
                         .padding(.bottom, max(0, (size.height - imageHeight) / 2))
@@ -37,13 +37,11 @@ struct ImageCardContent: View {
         }
         .task(id: item.id) {
             cachedImage = ThumbnailImageCache.image(for: item)
-            let data = item.rawData
-            let fileSize = "\(data.count / 1024) KB"
-            if let dimensions = ImageFingerprint.pixelDimensions(of: data) {
-                metadata = "\(dimensions.width) × \(dimensions.height) px · \(fileSize)"
-            } else {
-                metadata = fileSize
+            guard let dimensions = ImageFingerprint.pixelDimensions(of: item.rawData) else {
+                resolution = nil
+                return
             }
+            resolution = "\(dimensions.width) × \(dimensions.height) px"
         }
     }
 

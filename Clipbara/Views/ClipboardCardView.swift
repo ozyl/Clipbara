@@ -234,7 +234,10 @@ struct ClipboardCardView: View {
                 return String(localized: "\(thousands)K chars")
             }
             return String(localized: "\(count) chars")
-        case .image, .url, .fileURL, .color:
+        case .image:
+            let kb = item.rawData.count / 1024
+            return "\(kb) KB"
+        case .url, .fileURL, .color:
             return nil
         }
     }
