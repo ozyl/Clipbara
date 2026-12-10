@@ -842,34 +842,6 @@
         }
       }
     },
-    "Accessibility permission is off, so clips are only copied." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El permiso de accesibilidad está desactivado, por lo que los clips solo se copian."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "손쉬운 사용 권한이 꺼져 있어 복사만 합니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "辅助功能权限未开启，因此仅复制。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "尚未開啟輔助使用權限，目前只能複製內容。"
-          }
-        }
-      }
-    },
     "Actual Size (double-click image)" : {
       "localizations" : {
         "es" : {
@@ -1765,6 +1737,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clipbara 一直在記錄你複製的內容。設定（包括備份匯出）仍可使用。"
+          }
+        }
+      }
+    },
+    "Clipbara needs permission to send the paste shortcut. Clips are only copied for now." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipbara necesita permiso para usar el atajo de pegado. Por ahora, solo se copian los clips."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipbara에서 붙여넣기 단축키를 보내려면 권한이 필요합니다. 지금은 복사만 됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipbara 需要权限才能发送粘贴快捷键。目前只能复制。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipbara 需要權限才能傳送貼上快速鍵。目前只能複製。"
           }
         }
       }
@@ -3669,34 +3669,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "貼上時按住 ⇧，可僅對本次貼上切換。"
-          }
-        }
-      }
-    },
-    "If Clipbara isn't in the list, add it with the + button." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si Clipbara no está en la lista, añádelo con el botón +."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "목록에 Clipbara가 없으면 + 버튼으로 추가하세요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如果列表中没有 Clipbara，请点按 + 按钮添加。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如果清單中沒有 Clipbara，請按一下「＋」加入。"
           }
         }
       }
@@ -7736,6 +7708,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已是最新，%@同步"
+          }
+        }
+      }
+    },
+    "Use + if Clipbara is missing. If access is already on, quit and reopen Clipbara. If it still fails, remove the entry and add the copy you're running." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si Clipbara no aparece en la lista, añádelo con +. Si el acceso ya está activado, cierra Clipbara y vuelve a abrirlo. Si sigue sin funcionar, quita la entrada y añade la copia que estás usando."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목록에 Clipbara가 없으면 + 버튼으로 추가하세요. 이미 권한이 켜져 있다면 Clipbara를 종료하고 다시 여세요. 여전히 작동하지 않으면 목록에서 기존 항목을 제거하고 현재 실행 중인 Clipbara를 추가하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果列表中没有 Clipbara，请点按 + 添加。如果权限已经开启，请退出并重新打开 Clipbara。如果仍无法使用，请移除旧条目，再添加正在运行的那份 Clipbara。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果清單中沒有 Clipbara，請按一下「＋」加入。如果權限已開啟，請結束並重新開啟 Clipbara。如果仍無法使用，請移除舊項目，再加入目前執行中的 Clipbara。"
           }
         }
       }

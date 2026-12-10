@@ -38,11 +38,9 @@ struct PastingSettingsTab: View {
                             DirectPaste.openAccessibilitySettings()
                         }
                     } label: {
-                        Label("Accessibility permission is off, so clips are only copied.", systemImage: "exclamationmark.triangle.fill")
+                        Label("Clipbara needs permission to send the paste shortcut. Clips are only copied for now.", systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)
-                        // App Store builds are sandboxed, and macOS neither prompts
-                        // for nor lists a sandboxed app, so the user adds it.
-                        Text("If Clipbara isn't in the list, add it with the + button.")
+                        Text("Use + if Clipbara is missing. If access is already on, quit and reopen Clipbara. If it still fails, remove the entry and add the copy you're running.")
                     }
                 }
             }
