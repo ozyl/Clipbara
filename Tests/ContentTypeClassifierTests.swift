@@ -24,6 +24,55 @@ final class ContentTypeClassifierTests: XCTestCase {
         }
     }
 
+    func testAHexStringIsAColor() {
+        let hex = "#3a67cd"
+        put([.string: hex])
+
+        let content = classifier.classify(pasteboard)
+
+        XCTAssertEqual(content?.contentType, .color)
+        XCTAssertEqual(content?.textContent, hex)
+        XCTAssertEqual(content?.rawData, Data(hex.utf8))
+    }
+
+    func testAHexStringWithAnHTMLCopyIsAColor() {
+        let hex = "#3a67cd"
+        put([.html: "<span>\(hex)</span>", .string: hex])
+
+        XCTAssertEqual(classifier.classify(pasteboard)?.contentType, .color)
+    }
+
+    func testInvalidHexAndLongerSelectionsAreText() {
+        for text in ["#3a67cg", "##3a67cd", "Palette: #3a67cd"] {
+            put([.string: text])
+
+            XCTAssertEqual(classifier.classify(pasteboard)?.contentType, .plainText, text)
+        }
+    }
+
+    func testAnIdentifierWithAnHTMLCopyIsPlainText() {
+        let identifier = "overseas_new_user_vip_gift"
+        put([.html: "<meta charset='utf-8'><span style='font-family: monospace'>\(identifier)</span>",
+             .string: identifier])
+
+        let content = classifier.classify(pasteboard)
+
+        XCTAssertEqual(content?.contentType, .plainText)
+        XCTAssertEqual(content?.textContent, identifier)
+        XCTAssertEqual(content?.rawData, Data(identifier.utf8))
+    }
+
+    func testAnIdentifierThatIsALinkTitleStaysHTML() {
+        let identifier = "overseas_new_user_vip_gift"
+        let html = "<a href='https://example.com'>\(identifier)</a>"
+        put([.html: html, .string: identifier])
+
+        let content = classifier.classify(pasteboard)
+
+        XCTAssertEqual(content?.contentType, .html)
+        XCTAssertEqual(content?.rawData, Data(html.utf8))
+    }
+
     /// The reported case: an address copied in a browser came with an HTML
     /// copy of itself and was kept as HTML, so it showed as text, not a link.
     func testAnAddressWithAnHTMLCopyIsALink() {

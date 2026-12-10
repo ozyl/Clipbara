@@ -82,7 +82,7 @@ final class ClipboardMonitor {
             .joined()
 
         // Duplicate check within last 10 seconds
-        if let recent = recentDuplicate(hash: hash) {
+        if let recent = recentDuplicate(hash: hash, contentType: content.contentType) {
             onCapture?(recent)
             return
         }
@@ -148,11 +148,12 @@ final class ClipboardMonitor {
         try? modelContext.save()
     }
 
-    private func recentDuplicate(hash: String) -> ClipboardItem? {
+    private func recentDuplicate(hash: String, contentType: ContentType) -> ClipboardItem? {
         guard let modelContext else { return nil }
         let tenSecondsAgo = Date().addingTimeInterval(-10)
+        let type = contentType.rawValue
         let predicate = #Predicate<ClipboardItem> { item in
-            item.contentHash == hash && item.copiedAt > tenSecondsAgo
+            item.contentHash == hash && item.contentTypeRaw == type && item.copiedAt > tenSecondsAgo
         }
         var descriptor = FetchDescriptor<ClipboardItem>(predicate: predicate)
         descriptor.fetchLimit = 1

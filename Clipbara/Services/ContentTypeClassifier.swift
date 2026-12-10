@@ -68,36 +68,43 @@ struct ContentTypeClassifier: Sendable {
             }
         }
 
+        let text = pasteboard.string(forType: .string)
+
         // An address is a link even when it comes without a URL type and
         // with an HTML or RTF copy of itself, as some apps copy it. Only the
         // bare address is kept: the formatted copy shows the same text, and
         // pasting the link puts that text back.
-        if let link = Self.linkText(pasteboard.string(forType: .string)),
+        if let link = Self.linkText(text),
            let data = link.data(using: .utf8) {
             return ClassifiedContent(contentType: .url, rawData: data, textContent: link)
+        }
+
+        if let hex = text?.trimmingCharacters(in: .whitespacesAndNewlines),
+           hex.range(of: #"\A#[0-9a-fA-F]{6}\z"#, options: .regularExpression) != nil {
+            return ClassifiedContent(contentType: .color, rawData: Data(hex.utf8), textContent: hex)
         }
 
         // HTML
         if types.contains(.html),
            let html = pasteboard.string(forType: .html) {
-            if let data = html.data(using: .utf8) {
-                let plainText = pasteboard.string(forType: .string)
-                return ClassifiedContent(contentType: .html, rawData: data, textContent: plainText ?? html)
+            // Copying a standalone identifier from a page often adds an HTML wrapper.
+            if let text,
+               text.range(of: #"\A[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+\z"#, options: .regularExpression) != nil,
+               html.range(of: #"<a(?:\s|>)"#, options: [.regularExpression, .caseInsensitive]) == nil {
+                return ClassifiedContent(contentType: .plainText, rawData: Data(text.utf8), textContent: text)
             }
+            return ClassifiedContent(contentType: .html, rawData: Data(html.utf8), textContent: text ?? html)
         }
 
         // Rich Text (RTF)
         if types.contains(.rtf),
            let data = pasteboard.data(forType: .rtf) {
-            let plainText = pasteboard.string(forType: .string)
-            return ClassifiedContent(contentType: .richText, rawData: data, textContent: plainText)
+            return ClassifiedContent(contentType: .richText, rawData: data, textContent: text)
         }
 
         // Plain Text
-        if let text = pasteboard.string(forType: .string), !text.isEmpty {
-            if let data = text.data(using: .utf8) {
-                return ClassifiedContent(contentType: .plainText, rawData: data, textContent: text)
-            }
+        if let text, !text.isEmpty {
+            return ClassifiedContent(contentType: .plainText, rawData: Data(text.utf8), textContent: text)
         }
 
         return nil
