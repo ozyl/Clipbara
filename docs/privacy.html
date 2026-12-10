@@ -41,9 +41,9 @@
 <main>
   <p style="font-size:15px;margin-bottom:30px"><a href="./">Clipbara home</a> · <a href="./ko/" lang="ko">한국어 홈페이지</a></p>
   <h1>Privacy Policy</h1>
-  <p class="updated">Clipbara for Mac and iPhone · Last updated September 27, 2026</p>
+  <p class="updated">Clipbara for Mac and iPhone · Last updated December 10, 2026</p>
 
-  <p class="summary">Clipbara does not collect or share any of your data. Your clips stay on your devices, and reach your own iCloud account only if you turn on iCloud sync.</p>
+  <p class="summary">Clipbara’s developer does not collect your clip data. History is stored on your devices, with optional sync to your private iCloud. Link previews on Mac request the link directly from its host when you choose to load it or enable automatic previews.</p>
 
   <h2>What Clipbara stores</h2>
   <p>Clipbara is a clipboard manager. On a Mac, when you copy something, it saves that clip
@@ -69,16 +69,21 @@
   <h2>What Clipbara does not do</h2>
   <ul>
     <li>No Clipbara accounts or sign-in</li>
-    <li>No developer servers: your clips are never sent to the developer or anyone else</li>
+    <li>No developer servers receive or store your clips</li>
     <li>No analytics, telemetry, or usage tracking</li>
     <li>No advertising or third-party SDKs</li>
   </ul>
 
   <h2>Network access</h2>
-  <p>The App Store editions use the network only for iCloud sync, and only when you turn it on.</p>
-  <p>The direct-download (GitHub) edition for Mac has no iCloud sync. It connects to the
-  network for one purpose only: checking for app updates via the open-source Sparkle
+  <p>The App Store editions use the network for iCloud sync when you turn it on. The
+  direct-download (GitHub) edition for Mac checks for app updates via the open-source Sparkle
   framework. No personal data or clipboard content is included in update checks.</p>
+  <p>On Mac, choosing “Load Link Preview” in Quick Look requests the HTTPS address, including
+  any query parameters, directly from its host. When a webpage supplies a cover image, the Mac
+  also requests that image from its host. These requests carry no cookies or login credentials.
+  If you turn on “Automatically Preview Links,” Clipbara also makes these requests for links
+  visible in the history or pinboard panel. Automatic previews are off by default. Previews are
+  held temporarily in memory, and the original URL is what gets stored in your history.</p>
 
   <h2>Your controls</h2>
   <ul>
@@ -86,6 +91,7 @@
     <li><strong>History limit:</strong> cap how many clips are kept; older clips are deleted automatically.</li>
     <li><strong>Delete anytime:</strong> remove individual clips or clear the entire history from the app.</li>
     <li><strong>Local backup:</strong> export and import your data as a JSON file that you control (Mac).</li>
+    <li><strong>Link previews:</strong> turn automatic previews on or off under Settings &gt; Privacy (Mac).</li>
     <li><strong>iCloud sync:</strong> turn it on or off, or delete Clipbara's iCloud data, in Settings.</li>
   </ul>
 

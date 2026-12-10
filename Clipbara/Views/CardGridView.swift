@@ -56,12 +56,14 @@ struct CardGridView: View {
                                         appState.selectedTab == .history
                                             && appState.searchState.selectedIndex == index
                                     )
+                                    .previewsVisibleLink(item, tab: .history, viewport: geo.size)
                                     .id(item.id)
                                 }
                             }
                             .padding(.horizontal, 16)
                             .padding(.vertical, 9)
                         }
+                        .coordinateSpace(name: VisibleLinkPreview.viewportSpace)
                         .onChange(of: appState.searchState.selectedIndex) { _, newIndex in
                             if let idx = newIndex, idx < filteredItems.count {
                                 withAnimation(.easeOut(duration: 0.15)) {

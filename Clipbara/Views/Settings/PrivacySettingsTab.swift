@@ -7,6 +7,7 @@ struct PrivacySettingsTab: View {
     @Query(sort: \ExcludedApp.appName) private var excludedApps: [ExcludedApp]
     @AppStorage(ContentTypeClassifier.ignoresConfidentialDefaultsKey) private var ignoresConfidential = true
     @AppStorage(ContentTypeClassifier.ignoresTransientDefaultsKey) private var ignoresTransient = true
+    @AppStorage(LinkPreviewStore.automaticDefaultsKey) private var automaticallyPreviewsLinks = false
 
     var body: some View {
         Form {
@@ -18,6 +19,10 @@ struct PrivacySettingsTab: View {
                 Toggle(isOn: $ignoresTransient) {
                     Text("Ignore Temporary Content")
                     Text("Doesn't save data that other apps put on the clipboard only for a moment.")
+                }
+                Toggle(isOn: $automaticallyPreviewsLinks) {
+                    Text("Automatically Preview Links")
+                    Text("Loads visible links and their cover images from the websites while the history panel is open.")
                 }
             }
 

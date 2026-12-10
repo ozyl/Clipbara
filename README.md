@@ -106,6 +106,7 @@ Both global shortcuts and the Quick Look key can be changed in **Settings > Shor
 - Search by content or title, with filters for type and date
 - Pinboards for the clips you keep reusing, with clips movable between them
 - Quick Look preview without leaving the panel, and text editing inside it
+- Link previews for webpages and direct image links in Quick Look, history, and pinboards on Mac
 - Paste as plain text, always or per paste
 - Optional pasting into the active app
 - Clip Queue: copy several things, then paste them back in order with <kbd>⌘</kbd> <kbd>V</kbd>
@@ -130,9 +131,11 @@ Both global shortcuts and the Quick Look key can be changed in **Settings > Shor
 
 ## Privacy
 
-History is stored on your Mac with SwiftData. It leaves the Mac only if you turn on iCloud sync in the App Store build, and then it goes to your own private iCloud database, not to a server of ours. Sync is off until you turn it on. No account, no server, no analytics.
+History is stored on your Mac with SwiftData. Optional iCloud sync in the App Store build uses your own private iCloud database and is off by default. Clipbara has no account, developer server, or analytics.
 
-Everything except sync works offline. The DMG build reaches the network for one thing, Sparkle update checks, and the App Store build ships without an updater.
+Clipboard history works offline. The DMG build uses Sparkle to check for updates. The App Store build updates through the App Store.
+
+On Mac, choose **Load Link Preview** in Quick Look to request a preview. You can also turn on **Settings > Privacy > Automatically Preview Links** to load HTTPS links visible in the history or pinboard panel. Automatic previews are off by default. Your Mac requests the link, including its query parameters, and any preview cover directly from their hosts without sending cookies or login credentials. The preview is held temporarily in memory. The saved clip still contains the original URL.
 
 Add a password manager, or any other app, under **Settings > Privacy > Excluded Apps** and nothing copied from it is recorded.
 

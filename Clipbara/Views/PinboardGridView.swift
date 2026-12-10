@@ -49,6 +49,7 @@ struct PinboardGridView: View {
                                             cardHeight: cardSize.height
                                         )
                                         .reportsSelectedCardFrame(appState.searchState.selectedIndex == index)
+                                        .previewsVisibleLink(item, tab: .pinboard(pinboardId), viewport: geo.size)
                                         .id(entry.id)
                                     }
                                 }
@@ -56,6 +57,7 @@ struct PinboardGridView: View {
                             .padding(.horizontal, 16)
                             .padding(.vertical, 9)
                         }
+                        .coordinateSpace(name: VisibleLinkPreview.viewportSpace)
                         .onChange(of: appState.searchState.selectedIndex) { _, newIndex in
                             if let idx = newIndex, idx < orderedEntries.count {
                                 withAnimation(.easeOut(duration: 0.15)) {

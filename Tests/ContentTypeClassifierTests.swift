@@ -92,4 +92,14 @@ final class ContentTypeClassifierTests: XCTestCase {
         XCTAssertEqual(content?.contentType, .url)
         XCTAssertEqual(content?.textContent, "https://example.com")
     }
+
+    func testALinkKeepsItsOriginalQueryAndFragment() {
+        let address = "https://example.com/render?signature=a%2Fb%3D&width=120#preview"
+        put([.URL: address, .string: address])
+
+        let content = classifier.classify(pasteboard)
+        XCTAssertEqual(content?.contentType, .url)
+        XCTAssertEqual(content?.textContent, address)
+        XCTAssertEqual(content?.rawData, Data(address.utf8))
+    }
 }

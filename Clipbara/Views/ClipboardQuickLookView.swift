@@ -25,6 +25,7 @@ struct ClipboardQuickLookView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(AppState.self) private var appState
     @State private var draft = ""
+    @State private var linkPreviewState: LinkPreviewState?
 
     private let image: NSImage?
     private let imagePixels: (width: Int, height: Int)?
@@ -35,6 +36,30 @@ struct ClipboardQuickLookView: View {
     private let contentFit: CGSize
 
     private var isEditing: Bool { appState.editingClipID == item.id }
+
+    private enum LinkPreviewState {
+        case loading(URL)
+        case loaded(URL, LinkPreview)
+        case failed(URL)
+    }
+
+    private var previewURL: URL? {
+        guard item.contentType == .url else { return nil }
+        return LinkPreviewLoader.eligibleURL(item.textContent)
+    }
+
+    private var linkPreview: LinkPreview? {
+        guard let previewURL else { return nil }
+        if case .loaded(let url, let preview)? = linkPreviewState, url == previewURL {
+            return preview
+        }
+        return appState.linkPreviews.cached(previewURL)
+    }
+
+    private var requestedLinkURL: URL? {
+        guard case .loading(let url)? = linkPreviewState, url == previewURL else { return nil }
+        return url
+    }
 
     init(
         item: ClipboardItem,
@@ -51,8 +76,7 @@ struct ClipboardQuickLookView: View {
         self.onClose = onClose
         self.onPaste = onPaste
 
-        // Everything the bubble's size depends on is worked out here, so the
-        // first frame already has the final size instead of jumping.
+        // Work out the initial fit from the clipboard data before drawing the bubble.
         if item.contentType == .image {
             let decoded = NSImage(data: item.rawData)
             image = decoded
@@ -104,6 +128,9 @@ struct ClipboardQuickLookView: View {
                 .offset(x: placement.bubble.minX, y: placement.bubble.minY)
         }
         .frame(width: overlaySize.width, height: overlaySize.height, alignment: .topLeading)
+        .task(id: requestedLinkURL) {
+            await loadRequestedLinkPreview()
+        }
     }
 
     // MARK: - Placement
@@ -149,7 +176,9 @@ struct ClipboardQuickLookView: View {
             return CGSize(width: width, height: height)
         case .image:
             return imageBubbleSize(maxWidth: min(overlaySize.width * 0.72, 1080, maxWidth), maxHeight: maxHeight)
-        case .url, .fileURL:
+        case .url:
+            return linkBubbleSize(maxWidth: maxWidth, maxHeight: maxHeight)
+        case .fileURL:
             return CGSize(width: min(contentFit.width, maxWidth), height: min(contentFit.height, maxHeight))
         case .color:
             return CGSize(width: min(440, maxWidth), height: min(260, maxHeight))
@@ -189,12 +218,46 @@ struct ClipboardQuickLookView: View {
 
     private enum LinkMetrics {
         static let width: CGFloat = 520
+        static let previewWidth: CGFloat = 640
+        static let actionHeight: CGFloat = 44
+        static let directImageHeight: CGFloat = 420
+        static let coverHeight: CGFloat = 260
+        static let previewSpacing: CGFloat = 12
         static let padding: CGFloat = 18
         static let iconSize: CGFloat = 52
         static let iconSpacing: CGFloat = 14
         static let titleFontSize: CGFloat = 17
         static let detailFontSize: CGFloat = 12.5
         static let detailMaxLines = 5
+    }
+
+    private func linkBubbleSize(maxWidth: CGFloat, maxHeight: CGFloat) -> CGSize {
+        guard let linkPreview else {
+            let actionHeight = previewURL == nil ? 0 : LinkMetrics.actionHeight
+            return CGSize(width: min(contentFit.width, maxWidth),
+                          height: min(contentFit.height + actionHeight, maxHeight))
+        }
+
+        let width = min(LinkMetrics.previewWidth, maxWidth)
+        let imageWidth = max(0, width - 2 * (Metrics.sheetInset + LinkMetrics.padding))
+        var height = contentFit.height
+        switch linkPreview.content {
+        case .image(let image):
+            height += LinkMetrics.previewSpacing
+                + Self.linkImageHeight(image, width: imageWidth, limit: LinkMetrics.directImageHeight)
+        case .webpage(_, let description, let cover):
+            height += 22 // room for a second title line
+            if description != nil { height += 60 }
+            if let cover {
+                height += LinkMetrics.previewSpacing
+                    + Self.linkImageHeight(cover, width: imageWidth, limit: LinkMetrics.coverHeight)
+            }
+        }
+        return CGSize(width: width, height: min(height, maxHeight))
+    }
+
+    private static func linkImageHeight(_ image: CGImage, width: CGFloat, limit: CGFloat) -> CGFloat {
+        min(limit, width * CGFloat(image.height) / CGFloat(image.width))
     }
 
     private static func linkDetailFont(monospaced: Bool) -> NSFont {
@@ -525,24 +588,99 @@ struct ClipboardQuickLookView: View {
         let urlString = item.textContent ?? ""
         let domain = URL(string: urlString)?.host ?? urlString
 
-        return HStack(alignment: .top, spacing: LinkMetrics.iconSpacing) {
-            iconTile(systemImage: "globe", tint: DesignTokens.typeTint(for: .url))
-
-            VStack(alignment: .leading, spacing: 5) {
-                Text(domain)
-                    .font(.system(size: LinkMetrics.titleFontSize, weight: .semibold))
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-
-                Text(urlString)
-                    .font(.system(size: LinkMetrics.detailFontSize, design: .monospaced))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(LinkMetrics.detailMaxLines)
-                    .textSelection(.enabled)
+        return VStack(alignment: .leading, spacing: 0) {
+            ScrollView {
+                Group {
+                    if let linkPreview {
+                        loadedURLContent(linkPreview, domain: domain, urlString: urlString)
+                    } else {
+                        HStack(alignment: .top, spacing: LinkMetrics.iconSpacing) {
+                            iconTile(systemImage: "globe", tint: DesignTokens.typeTint(for: .url))
+                                .accessibilityHidden(true)
+                            linkHeading(title: domain, urlString: urlString, titleLines: 1)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(LinkMetrics.padding)
+            }
+            if let previewURL, linkPreview == nil {
+                linkPreviewAction(for: previewURL)
+                    .padding(.horizontal, LinkMetrics.padding)
+                    .frame(height: LinkMetrics.actionHeight)
             }
         }
-        .padding(LinkMetrics.padding)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func linkHeading(title: String, urlString: String, titleLines: Int) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(title)
+                .font(.system(size: LinkMetrics.titleFontSize, weight: .semibold))
+                .lineLimit(titleLines)
+            Text(urlString)
+                .font(.system(size: LinkMetrics.detailFontSize, design: .monospaced))
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func loadedURLContent(_ preview: LinkPreview, domain: String, urlString: String) -> some View {
+        VStack(alignment: .leading, spacing: LinkMetrics.previewSpacing) {
+            switch preview.content {
+            case .image(let image):
+                linkHeading(title: domain, urlString: urlString, titleLines: 1)
+                linkImage(image, maxHeight: LinkMetrics.directImageHeight, label: "Linked Image")
+            case .webpage(let title, let description, let cover):
+                linkHeading(title: title, urlString: urlString, titleLines: 2)
+                if let cover {
+                    linkImage(cover, maxHeight: LinkMetrics.coverHeight, label: "Webpage Cover")
+                }
+                if let description {
+                    Text(description)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(3)
+                }
+            }
+        }
+    }
+
+    private func linkImage(_ image: CGImage, maxHeight: CGFloat, label: LocalizedStringKey) -> some View {
+        Image(image, scale: 1, label: Text(label))
+            .resizable()
+            .scaledToFit()
+            .frame(maxWidth: .infinity, maxHeight: maxHeight)
+    }
+
+    @ViewBuilder
+    private func linkPreviewAction(for url: URL) -> some View {
+        if requestedLinkURL == url {
+            ProgressView("Loading Link Preview…")
+                .controlSize(.small)
+        } else if case .failed(let failedURL)? = linkPreviewState, failedURL == url {
+            HStack {
+                Text("Unable to load link preview")
+                    .foregroundStyle(.secondary)
+                Button("Retry") { linkPreviewState = .loading(url) }
+            }
+        } else {
+            Button("Load Link Preview") { linkPreviewState = .loading(url) }
+        }
+    }
+
+    private func loadRequestedLinkPreview() async {
+        guard let url = requestedLinkURL else { return }
+        do {
+            // An explicit load can retry after an automatic request recently failed.
+            let preview = try await appState.linkPreviews.load(url, retry: true)
+            guard !Task.isCancelled, requestedLinkURL == url else { return }
+            linkPreviewState = .loaded(url, preview)
+        } catch {
+            guard !Task.isCancelled, requestedLinkURL == url else { return }
+            linkPreviewState = .failed(url)
+        }
     }
 
     private var fileContent: some View {

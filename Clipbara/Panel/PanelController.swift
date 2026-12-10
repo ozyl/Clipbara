@@ -956,6 +956,7 @@ final class PanelController {
     private func hideQuickLook() {
         appState?.editingClipID = nil
         quickLookPanel?.orderOut(nil)
+        quickLookPanel?.contentView = nil
         quickLookPanel = nil
         quickLookItem = nil
         quickLookZoom = nil

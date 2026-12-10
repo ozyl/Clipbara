@@ -17,6 +17,7 @@ final class AppState {
 
     let clipboardMonitor = ClipboardMonitor()
     let pasteService = PasteService()
+    let linkPreviews = LinkPreviewStore()
     let panelController = PanelController()
     let searchState = SearchState()
     let clipQueue = ClipQueue()
