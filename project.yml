@@ -18,12 +18,9 @@ packages:
   KeyboardShortcuts:
     url: https://github.com/sindresorhus/KeyboardShortcuts
     from: "3.1.0"
-  Sparkle:
-    url: https://github.com/sparkle-project/Sparkle
-    from: "2.7.0"
 
 targets:
-  # Developer ID / DMG distribution (Sparkle auto-updates, non-sandboxed dist build)
+  # Developer ID / DMG distribution (non-sandboxed dist build)
   Clipbara:
     type: application
     platform: macOS
@@ -45,8 +42,6 @@ targets:
         SWIFT_STRICT_CONCURRENCY: complete
     dependencies:
       - package: KeyboardShortcuts
-      - package: Sparkle
-        product: Sparkle
     entitlements:
       path: Clipbara/Clipbara.entitlements
       properties:
@@ -54,7 +49,7 @@ targets:
         com.apple.security.files.user-selected.read-write: true
         com.apple.security.network.client: true
 
-  # Mac App Store distribution (sandboxed, no Sparkle)
+  # Mac App Store distribution (sandboxed)
   ClipbaraMAS:
     type: application
     platform: macOS

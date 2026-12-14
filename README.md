@@ -56,7 +56,7 @@ Download the latest `.dmg` from [Releases](https://github.com/mobrava/Clipbara/r
 <details>
 <summary><strong>App Store build or DMG build?</strong></summary>
 
-Both are built from this repository. The App Store build is free to try for 7 days and then a one-time purchase, is sandboxed, and updates through the App Store. If you bought it before version 1.5 or got it during the free week, it stays unlocked. The DMG build is free and updates itself through Sparkle. Both get each release on the same day.
+The App Store build is free to try for 7 days and then a one-time purchase, is sandboxed, and updates through the App Store. If you bought it before version 1.5 or got it during the free week, it stays unlocked. The official DMG is free.
 
 The two differ in one feature: iCloud sync, and with it the iPhone app, is in the App Store build only.
 
@@ -133,7 +133,7 @@ Both global shortcuts and the Quick Look key can be changed in **Settings > Shor
 
 History is stored on your Mac with SwiftData. Optional iCloud sync in the App Store build uses your own private iCloud database and is off by default. Clipbara has no account, developer server, or analytics.
 
-Clipboard history works offline. The DMG build uses Sparkle to check for updates. The App Store build updates through the App Store.
+Clipboard history works offline. The custom Mac build from this repository does not check for updates. To update it, build and install a new copy. The App Store build updates through the App Store.
 
 On Mac, choose **Load Link Preview** in Quick Look to request a preview. You can also turn on **Settings > Privacy > Automatically Preview Links** to load HTTPS links visible in the history or pinboard panel. Automatic previews are off by default. Your Mac requests the link, including its query parameters, and any preview cover directly from their hosts without sending cookies or login credentials. The preview is held temporarily in memory. The saved clip still contains the original URL.
 
@@ -184,14 +184,13 @@ It was, until August 2026. An unrelated app on the Mac App Store already used th
 Requires macOS 14 or later, Xcode 16 or later, and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```bash
-git clone https://github.com/mobrava/Clipbara.git
-cd Clipbara
+# From the root of this repository
 brew install xcodegen
 xcodegen generate
 open Clipbara.xcodeproj
 ```
 
-Build and run the `Clipbara` scheme with <kbd>⌘</kbd> <kbd>R</kbd>. The iPhone app is the `ClipbaraiOS` scheme and needs Xcode 26. The app is Swift 6 with strict concurrency on, SwiftUI hosted inside an AppKit `NSPanel`, and SwiftData for storage. Global shortcuts come from [KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts), and DMG updates from [Sparkle](https://github.com/sparkle-project/Sparkle).
+Build and run the `Clipbara` scheme with <kbd>⌘</kbd> <kbd>R</kbd>. The iPhone app is the `ClipbaraiOS` scheme and needs Xcode 26. The app is Swift 6 with strict concurrency on, SwiftUI hosted inside an AppKit `NSPanel`, and SwiftData for storage. Global shortcuts come from [KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts).
 
 ## Motivation
 

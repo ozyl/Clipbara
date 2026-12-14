@@ -8,7 +8,6 @@ struct ClipbaraApp: App {
     // one. Built with the Xcode 27 SDK it does exactly that, so the started instance
     // was deallocated right after launch and the UI got one that never started.
     private let appState = AppState.shared
-    @StateObject private var updaterViewModel = CheckForUpdatesViewModel()
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @AppStorage(AppState.showsMenuBarIconDefaultsKey) private var showsMenuBarIcon = true
 
@@ -62,7 +61,6 @@ struct ClipbaraApp: App {
         MenuBarExtra("Clipbara", image: "MenuBarIcon", isInserted: Binding(get: { showsMenuBarIcon }, set: { _ in })) {
             MenuBarContentView()
                 .environment(appState)
-                .environmentObject(updaterViewModel)
                 .modelContainer(sharedModelContainer)
         }
         .menuBarExtraStyle(.menu)
@@ -70,7 +68,6 @@ struct ClipbaraApp: App {
         Settings {
             SettingsView()
                 .environment(appState)
-                .environmentObject(updaterViewModel)
                 .modelContainer(sharedModelContainer)
         }
     }

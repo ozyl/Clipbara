@@ -7,7 +7,7 @@ import Foundation
 /// build, so the DMG/Homebrew build points to the App Store edition, while the
 /// App Store build points to the sync setting and goes away once sync is on.
 ///
-/// Sparkle release notes and App Store "What's New" don't reach people who
+/// Release notes and App Store "What's New" don't reach people who
 /// update automatically or through `brew upgrade`, so the notice lives in the app.
 enum IPhoneAppNotice {
     static let dismissedDefaultsKey = "iPhoneAppNoticeDismissed.1.5"

@@ -53,7 +53,7 @@ Clipbara 是一款免费开源（GPL-3.0）的 macOS 剪贴板管理器，用原
 - **界面语言**：英文、韩文、简体中文、西班牙文
 - **隐私控制**：可排除指定应用（如密码管理器），历史上限可按条数或时长配置、自动清理
 - **对终端友好**：图片以 PNG + file URL 方式写入剪贴板，可以可靠地粘贴到 Ghostty / iTerm2（详见下方[终端中的图片剪贴](#终端中的图片剪贴)）
-- **本地优先**：基于 SwiftData 本地存储，离线也能使用剪贴板历史。iCloud 同步默认关闭，DMG 版通过 Sparkle 检查更新
+- **本地优先**：基于 SwiftData 本地存储，离线也能使用剪贴板历史。iCloud 同步默认关闭。本仓库构建的 Mac 自定义版不会检查更新，升级时需自行构建并安装新版本。
 
 在 Mac 的 Quick Look 中选择「加载网址预览」即可联网查看。也可以在 **设置 → 隐私** 打开默认关闭的「自动预览网址」，让历史或收藏夹面板中可见的 HTTPS 链接自动加载。Mac 会直接向相应站点请求网址（含查询参数）和封面，不发送 Cookie 或登录凭据。预览临时保存在内存中，剪贴条目保存原始网址。
 
@@ -71,7 +71,7 @@ Clipbara 是一款免费开源（GPL-3.0）的 macOS 剪贴板管理器，用原
 
 [**从 Mac App Store 下载 Clipbara**](https://apps.apple.com/app/apple-store/id6803537696?pt=129317403&ct=github_readme_zh&mt=8)
 
-App Store 版开启了 App Sandbox，由 App Store 推送更新；免费的 DMG 版使用 Sparkle 自动更新。两个版本在同一天发布新版本。iCloud 同步（以及 iPhone 应用）只属于 App Store 版。两个版本的 bundle ID 不同，历史记录分开存储；迁移时在旧版本中使用 **Settings → General → Backup → Export** 导出 JSON，再在新版本中 Import。两个版本同时运行会重复注册 `⌘⇧V`，请只保留一个。
+App Store 版开启了 App Sandbox，由 App Store 推送更新。iCloud 同步（以及 iPhone 应用）只属于 App Store 版。两个版本的 bundle ID 不同，历史记录分开存储；迁移时在旧版本中使用 **Settings → General → Backup → Export** 导出 JSON，再在新版本中 Import。两个版本同时运行会重复注册 `⌘⇧V`，请只保留一个。
 
 ### Homebrew
 
